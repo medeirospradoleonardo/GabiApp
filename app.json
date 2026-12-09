@@ -1,4 +1,70 @@
 {
-  "name": "GabiApp",
-  "displayName": "Amor"
+  "expo": {
+    "name": "Amor",
+    "slug": "amor",
+    "scheme": "amor",
+    "version": "2.2.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFF7F5",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/c8551a17-ff2c-41bd-aade-b4a17132dc00"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.leogabi.amor"
+    },
+    "android": {
+      "package": "com.leogabi.amor",
+      "versionCode": 4,
+      "adaptiveIcon": {
+        "backgroundColor": "#B4486A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.REQUEST_INSTALL_PACKAGES"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-image",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 140,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFF7F5"
+        }
+      ],
+      "@react-native-google-signin/google-signin",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Amor usa suas fotos para você adicionar nos álbuns da galeria.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "c8551a17-ff2c-41bd-aade-b4a17132dc00"
+      }
+    },
+    "owner": "medeiros.prado"
+  }
 }

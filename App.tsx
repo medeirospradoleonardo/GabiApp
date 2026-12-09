@@ -1,121 +1,115 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import * as SplashScreen from 'expo-splash-screen';
+import { useFonts } from 'expo-font';
+import { PlayfairDisplay_400Regular_Italic, PlayfairDisplay_700Bold } from '@expo-google-fonts/playfair-display';
+import { Nunito_400Regular, Nunito_700Bold, Nunito_800ExtraBold } from '@expo-google-fonts/nunito';
+import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { HomeScreen } from './src/screens/HomeScreen';
+import { StoryScreen } from './src/screens/StoryScreen';
+import { ChatScreen } from './src/screens/ChatScreen';
+import { GalleryNavigator } from './src/screens/gallery/GalleryNavigator';
+import { GoogleProvider } from './src/lib/google';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { LettersScreen } from './src/screens/LettersScreen';
+import { UpdateBanner } from './src/components/UpdateBanner';
+import { NativeUpdateSheet } from './src/components/NativeUpdateSheet';
+import { useAppUpdates } from './src/lib/useAppUpdates';
+import { colors, fonts, shadow } from './src/theme';
 
-import {NavigationContainer} from '@react-navigation/native';
-import React from 'react';
-import type {PropsWithChildren} from 'react';
-import {
-  SafeAreaView,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from 'react-native';
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
-import {
-  Colors,
-  DebugInstructions,
-  Header,
-  LearnMoreLinks,
-  ReloadInstructions,
-} from 'react-native/Libraries/NewAppScreen';
+const Tab = createBottomTabNavigator();
 
-type SectionProps = PropsWithChildren<{
-  title: string;
-}>;
+const ICONS: Record<string, [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]> = {
+  Nós: ['heart', 'heart-outline'],
+  História: ['map', 'map-outline'],
+  Conversa: ['chatbubbles', 'chatbubbles-outline'],
+  Momentos: ['images', 'images-outline'],
+  Cartas: ['mail', 'mail-outline'],
+};
 
-function Section({children, title}: SectionProps): JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
+const navTheme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: colors.background, primary: colors.roseDeep },
+};
+
+function Tabs() {
+  const { top, bottom } = useSafeAreaInsets();
   return (
-    <View style={styles.sectionContainer}>
-      <Text
-        style={[
-          styles.sectionTitle,
-          {
-            color: isDarkMode ? Colors.white : Colors.black,
-          },
-        ]}>
-        {title}
-      </Text>
-      <Text
-        style={[
-          styles.sectionDescription,
-          {
-            color: isDarkMode ? Colors.light : Colors.dark,
-          },
-        ]}>
-        {children}
-      </Text>
-    </View>
+    <>
+      <NavigationContainer theme={navTheme}>
+        <Tab.Navigator
+          screenOptions={({ route }) => ({
+            headerShown: false,
+            tabBarActiveTintColor: colors.roseDeep,
+            tabBarInactiveTintColor: colors.muted,
+            tabBarLabelStyle: { fontFamily: fonts.bodyBold, fontSize: 11, marginTop: 2 },
+            tabBarStyle: {
+              ...shadow,
+              position: 'absolute',
+              borderTopWidth: 0,
+              backgroundColor: colors.surface,
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              height: 64 + bottom,
+              paddingTop: 8,
+              paddingBottom: bottom + 8,
+            },
+            tabBarIcon: ({ focused, color }) => {
+              const [on, off] = ICONS[route.name];
+              return <Ionicons name={focused ? on : off} size={24} color={color} />;
+            },
+          })}>
+          <Tab.Screen name="Nós" component={HomeScreen} />
+          <Tab.Screen name="História" component={StoryScreen} />
+          <Tab.Screen name="Conversa" component={ChatScreen} />
+          <Tab.Screen name="Momentos" component={GalleryNavigator} />
+          <Tab.Screen name="Cartas" component={LettersScreen} />
+        </Tab.Navigator>
+      </NavigationContainer>
+      {/* faixa atrás da barra de status, pro conteúdo não passar por baixo do relógio */}
+      <View
+        pointerEvents="none"
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top, backgroundColor: 'rgba(255,247,245,0.94)' }}
+      />
+    </>
   );
 }
 
-function App(): JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
+export default function App() {
+  const [fontsLoaded, fontError] = useFonts({
+    PlayfairDisplay_700Bold,
+    PlayfairDisplay_400Regular_Italic,
+    Nunito_400Regular,
+    Nunito_700Bold,
+    Nunito_800ExtraBold,
+  });
+  const update = useAppUpdates();
+  const ready = fontsLoaded || !!fontError;
 
-  const backgroundStyle = {
-    backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
-  };
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
+
+  if (!ready) return null;
 
   return (
-    <NavigationContainer>
-      <SafeAreaView style={backgroundStyle}>
-        <StatusBar
-          barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-          backgroundColor={backgroundStyle.backgroundColor}
-        />
-        <ScrollView
-          contentInsetAdjustmentBehavior="automatic"
-          style={backgroundStyle}>
-          <Header />
-          <View
-            style={{
-              backgroundColor: isDarkMode ? Colors.black : Colors.white,
-            }}>
-            <Section title="Step One">
-              Edit <Text style={styles.highlight}>App.tsx</Text> to change this
-              screen and then come back to see your edits.
-            </Section>
-            <Section title="See Your Changes">
-              <ReloadInstructions />
-            </Section>
-            <Section title="Debug">
-              <DebugInstructions />
-            </Section>
-            <Section title="Learn More">
-              Read the docs to discover what to do next:
-            </Section>
-            <LearnMoreLinks />
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </NavigationContainer>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+    <SafeAreaProvider>
+    <GoogleProvider>
+      <StatusBar style="dark" />
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
+        <Tabs />
+        <UpdateBanner visible={update.ready && !update.nativeRelease} onPress={update.apply} />
+        <NativeUpdateSheet release={update.nativeRelease} onDismiss={update.dismissNative} />
+      </View>
+    </GoogleProvider>
+    </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
-
-const styles = StyleSheet.create({
-  sectionContainer: {
-    marginTop: 32,
-    paddingHorizontal: 24,
-  },
-  sectionTitle: {
-    fontSize: 24,
-    fontWeight: '600',
-  },
-  sectionDescription: {
-    marginTop: 8,
-    fontSize: 18,
-    fontWeight: '400',
-  },
-  highlight: {
-    fontWeight: '700',
-  },
-});
-
-export default App;
